@@ -1,0 +1,17 @@
+# Production dependencies for the Flask web app
+flask>=2.3.0
+flask-login>=0.6.3
+pymongo>=4.6.0
+dnspython>=2.4.0
+bcrypt>=4.0.0
+itsdangerous>=2.1.0
+pillow>=10.0.0
+numpy>=1.24.0
+opencv-python-headless>=4.8.0
+python-dotenv>=1.0.0
+gunicorn>=21.2.0
+ai-edge-litert>=1.0
+
+# NOTE: full tensorflow is NOT needed to run the app (inference uses model.tflite).
+# For training/converting models locally, install separately:
+#   pip install tensorflow matplotlib scikit-learn

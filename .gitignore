@@ -1,0 +1,25 @@
+# Secrets - NEVER commit
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Local data / large files
+dataset/
+instance/
+uploads/
+models/*.h5
+models/*.keras
+
+# Editor / OS
+.vscode/
+.claude/
+.DS_Store
+
+# Android build output
+AgriScanLite/.gradle/
+AgriScanLite/app/build/
+AgriScanLite/build/
+AgriScanLite/local.properties

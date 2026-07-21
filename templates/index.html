@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Agri Scan Pro - UAF Plant Disease Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ALL YOUR EXISTING STYLES REMAIN THE SAME */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: fadeOut 0.8s ease-in-out 7s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        .splash-content {
+            text-align: center;
+            animation: slideUp 0.8s ease-out;
+            padding: 20px;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .uaf-logo {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+            animation: pulseGlow 2s ease-in-out infinite, logoSpin 0.8s ease-out;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); transform: scale(1); }
+            50% { box-shadow: 0 0 0 25px rgba(255,255,255,0.1); transform: scale(1.05); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); transform: scale(1); }
+        }
+
+        @keyframes logoSpin {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .uaf-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .splash-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .splash-subtitle {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 25px;
+        }
+
+        .splash-university {
+            font-size: 0.85rem;
+            color: #a78bfa;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .splash-campus {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .splash-footer {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.65rem;
+            padding: 0 15px;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            margin: 20px auto 0;
+            position: relative;
+        }
+
+        .loader::before, .loader::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: ripple 1.8s ease-out infinite;
+        }
+
+        .loader::before {
+            width: 100%;
+            height: 100%;
+            background: rgba(167,139,250,0.2);
+        }
+
+        .loader::after {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            background: rgba(167,139,250,0.4);
+            animation-delay: 0.6s;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Main App */
+        .main-app {
+            opacity: 0;
+            animation: fadeInMain 0.6s ease-in-out 7.2s forwards;
+        }
+
+        @keyframes fadeInMain {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .user-bar {
+            background: linear-gradient(135deg, #1e6b2f 0%, #2e7d32 100%);
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.85rem;
+        }
+        .user-bar a {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .user-bar a:hover {
+            text-decoration: underline;
+        }
+        .username-display {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .page {
+            display: none;
+            animation: pageFade 0.5s ease-out;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 1.2rem;
+            padding: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 0.85rem;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.3); }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .btn-outline { background: transparent; border: 2px solid #e2e8f0; color: #4a5568; }
+        .btn-outline:hover { border-color: #667eea; color: #667eea; }
+
+        .camera-card {
+            background: white;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .camera-header {
+            background: #1e293b;
+            padding: 0.6rem 1rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .camera-view {
+            background: #0f172a;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #videoFeed, #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #94a3b8;
+            padding: 2rem;
+        }
+
+        .placeholder i { font-size: 2.5rem; margin-bottom: 0.8rem; }
+        .placeholder p { font-size: 0.8rem; }
+
+        .results-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+        }
+
+        .results-card h3 {
+            margin-bottom: 1rem;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        .result-item {
+            background: #f8fafc;
+            border-radius: 0.8rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .plant-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #e2e8f0;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .treatment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        .treatment-card {
+            background: white;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+        }
+
+        .treatment-card h4 { font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .treatment-card p { font-size: 0.75rem; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .stat-number { font-size: 1.5rem; font-weight: 800; color: #1e293b; }
+        .stat-label { font-size: 0.7rem; color: #64748b; margin-top: 0.3rem; }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .guide-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
+        }
+
+        .guide-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .guide-card h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+        .guide-card p { font-size: 0.8rem; color: #64748b; }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .contact-info, .contact-form {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.2rem;
+        }
+
+        .contact-info h3, .contact-form h3 { font-size: 1rem; margin-bottom: 0.8rem; }
+        .contact-detail { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0; font-size: 0.8rem; }
+        .contact-detail i { width: 25px; font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .footer {
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container { flex-direction: column; padding: 0.8rem; }
+            .user-bar { justify-content: center; flex-wrap: wrap; gap: 10px; }
+            .hero h1 { font-size: 1.2rem; }
+            .hero { padding: 1.2rem; }
+            .controls { gap: 0.5rem; }
+            .btn { padding: 0.5rem 1rem; font-size: 0.7rem; }
+            .contact-container { grid-template-columns: 1fr; }
+            .treatment-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .camera-header { flex-direction: column; text-align: center; }
+            .splash-title { font-size: 1.5rem; }
+            .uaf-logo { width: 100px; height: 100px; }
+            .main { padding: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .guide-grid { grid-template-columns: 1fr; }
+            .nav-links { gap: 0.5rem; }
+            .nav-links a { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+        <div class="uaf-logo">
+            <img src="{{ url_for('static', filename='images/uaf logo.png') }}" alt="UAF Logo">
+        </div>
+        <h1 class="splash-title">🌾 Agri Scan Pro</h1>
+        <p class="splash-subtitle">AI-Powered Plant Disease Detection System</p>
+        <div class="splash-university">University of Agriculture, Faisalabad</div>
+        <div class="splash-campus">Subcampus Depalpur, Okara</div>
+        <div class="loader"></div>
+        <div class="splash-footer">
+            <p>Department of Computer Science & Information Technology</p>
+            <p>Final Year Project 2026</p>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-app" style="opacity:0">
+    <div class="user-bar">
+        <i class="fas fa-user-circle"></i>
+        <span class="username-display" id="username-display">Loading...</span>
+        <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="showPage('home')">
+                <i class="fas fa-leaf logo-icon"></i>
+                <span class="logo-text">Agri Scan Pro</span>
+            </div>
+            <div class="nav-links">
+                <a onclick="showPage('home')" class="active" id="nav-home"><i class="fas fa-home"></i> Home</a>
+                <a onclick="showPage('dashboard')" id="nav-dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <a onclick="showPage('guide')" id="nav-guide"><i class="fas fa-book"></i> Guide</a>
+                <a onclick="showPage('contact')" id="nav-contact"><i class="fas fa-envelope"></i> Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home-page" class="page active-page">
+        <div class="main">
+            <div class="hero">
+                <i class="fas fa-microscope" style="font-size: 1.8rem; margin-bottom: 0.5rem;"></i>
+                <h1>Intelligent Plant Disease Detection</h1>
+                <p>Upload a photo or use your camera to instantly identify plant diseases</p>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="startCamera()"><i class="fas fa-camera"></i> Start Camera</button>
+                <button class="btn btn-success" onclick="captureImage()"><i class="fas fa-search"></i> Analyze</button>
+                <input type="file" id="uploadInput" accept="image/*" style="display:none" onchange="handleUpload(event)">
+                <button class="btn btn-warning" onclick="document.getElementById('uploadInput').click()"><i class="fas fa-cloud-upload-alt"></i> Upload</button>
+                <button class="btn btn-outline" onclick="resetApp()"><i class="fas fa-trash-alt"></i> Clear</button>
+            </div>
+
+            <div class="camera-card">
+                <div class="camera-header">
+                    <span><i class="fas fa-camera"></i> Live Preview</span>
+                    <span><i class="fas fa-lightbulb"></i> Good lighting = best results</span>
+                </div>
+                <div class="camera-view">
+                    <video id="videoFeed" autoplay playsinline muted style="display:none"></video>                    <img id="imagePreview" style="display:none">
+                    <div id="placeholder" class="placeholder">
+                        <i class="fas fa-cloud-sun"></i>
+                        <p>Click "Start Camera" or "Upload" to begin</p>
+                        <p style="font-size: 0.7rem;">Apple, Corn, Grape, Potato, Tomato, Strawberry & more</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-card">
+                <h3><i class="fas fa-clipboard-list"></i> Diagnosis Results</h3>
+                <div id="results">
+                    <div class="result-item" style="text-align: center; color: #94a3b8;">
+                        <i class="fas fa-chart-simple" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <p>Results will appear here after analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page" class="page">
+        <div class="main">
+            <div class="hero">
+                <i class="fas fa-chart-line" style="font-size: 1.8rem; margin-bottom: 0.5rem;"></i>
+                <h1>Analytics Dashboard</h1>
+                <p>System performance and detection statistics</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-microscope"></i></div>
+                    <div class="stat-number" id="total-detections">0</div>
+                    <div class="stat-label">Total Detections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-number">95.44%</div>
+                    <div class="stat-label">Avg Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-leaf"></i></div>
+                    <div class="stat-number" id="diseases-detected">0</div>
+                    <div class="stat-label">Diseases Found</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-number">38</div>
+                    <div class="stat-label">Disease Classes</div>
+                </div>
+            </div>
+
+            <div class="results-card">
+                <h3><i class="fas fa-history"></i> Recent Detections</h3>
+                <div id="recent-detections">
+                    <p style="text-align: center; color: #94a3b8; padding: 1.5rem;">No detections yet. Scan a plant to see history.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIDE PAGE -->
+    <div id="guide-page" class="page">
+        <div class="main">
+            <div class="hero">
+                <i class="fas fa-book" style="font-size: 1.8rem; margin-bottom: 0.5rem;"></i>
+                <h1>Farmer's Guide</h1>
+                <p>Learn about common plant diseases and their treatments</p>
+            </div>
+
+            <div class="guide-grid">
+                <div class="guide-card"><div class="guide-icon">🍎</div><h3>Apple Scab</h3><p>Dark spots on leaves. Treat with Captan.</p></div>
+                <div class="guide-card"><div class="guide-icon">🌽</div><h3>Corn Rust</h3><p>Brown pustules on leaves. Apply Azoxystrobin.</p></div>
+                <div class="guide-card"><div class="guide-icon">🍇</div><h3>Grape Black Rot</h3><p>Black spots on grapes. Apply Myclobutanil.</p></div>
+                <div class="guide-card"><div class="guide-icon">🥔</div><h3>Potato Late Blight</h3><p>Dark lesions. URGENT: Apply Mancozeb.</p></div>
+                <div class="guide-card"><div class="guide-icon">🍅</div><h3>Tomato Bacterial Spot</h3><p>Dark spots with yellow halos. Apply copper spray.</p></div>
+                <div class="guide-card"><div class="guide-icon">🍓</div><h3>Strawberry Leaf Scorch</h3><p>Purple spots. Remove infected leaves.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contact-page" class="page">
+        <div class="main">
+            <div class="hero">
+                <i class="fas fa-envelope" style="font-size: 1.8rem; margin-bottom: 0.5rem;"></i>
+                <h1>Get in Touch</h1>
+                <p>Have questions? We're here to help</p>
+            </div>
+
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3><i class="fas fa-address-card"></i> Contact Information</h3>
+                    <div class="contact-detail"><i class="fas fa-university"></i><div><strong>University</strong><br>UAF Subcampus Depalpur, </div></div>
+                    <div class="contact-detail"><i class="fas fa-user-graduate"></i><div><strong>Student</strong><br>Ali Junaid (2022-ag-9126)</div></div>
+                    <div class="contact-detail"><i class="fas fa-chalkboard-user"></i><div><strong>Supervisor</strong><br>Mr. Faheem Tariq</div></div>
+                    <div class="contact-detail"><i class="fas fa-envelope"></i><div><strong>Email</strong><br>junaiddev48@gmail.com</div></div>
+                </div>
+
+                <div class="contact-form">
+                    <h3><i class="fas fa-paper-plane"></i> Send us a Message</h3>
+                    <div class="form-group"><input type="text" id="contact-name" placeholder="Your Name"></div>
+                    <div class="form-group"><input type="email" id="contact-email" placeholder="Your Email"></div>
+                    <div class="form-group"><textarea rows="4" id="contact-message" placeholder="Your Message"></textarea></div>
+                    <button class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> Send Message</button>
+                    <p id="contact-message-status" style="margin-top: 0.8rem; font-size: 0.8rem;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🌿 Agri Scan Pro - AI-Powered Plant Disease Detection System</p>
+        <p>University of Agriculture Faisalabad</p>
+        <p style="margin-top: 0.5rem;"><i class="fas fa-envelope"></i> junaiddev48@gmail.com | Ali Junaid (2022-ag-9126)</p>
+    </footer>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div style="background: white; padding: 1.5rem; border-radius: 1rem; text-align: center;">
+        <div style="width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem;"></div>
+        <h3 style="font-size: 1rem;">Analyzing Plant Health</h3>
+        <p style="color: #64748b; font-size: 0.8rem;">Using Advanced AI Model...</p>
+    </div>
+</div>
+
+<script>
+    // Page Navigation Function
+    function showPage(pageName) {
+        const pages = ['home', 'dashboard', 'guide', 'contact'];
+        for (let i = 0; i < pages.length; i++) {
+            const page = document.getElementById(pages[i] + '-page');
+            if (page) page.classList.remove('active-page');
+        }
+        const selectedPage = document.getElementById(pageName + '-page');
+        if (selectedPage) selectedPage.classList.add('active-page');
+        
+        const navLinks = ['home', 'dashboard', 'guide', 'contact'];
+        for (let i = 0; i < navLinks.length; i++) {
+            const link = document.getElementById('nav-' + navLinks[i]);
+            if (link) link.classList.remove('active');
+        }
+        const activeLink = document.getElementById('nav-' + pageName);
+        if (activeLink) activeLink.classList.add('active');
+        
+        if (pageName === 'dashboard') updateDashboard();
+    }
+
+    let detectionHistory = [];
+
+    function addToHistory(detection) {
+        detectionHistory.unshift(detection);
+        if (detectionHistory.length > 10) detectionHistory.pop();
+        updateDashboard();
+    }
+
+    function updateDashboard() {
+        const totalDetections = document.getElementById('total-detections');
+        const diseasesDetected = document.getElementById('diseases-detected');
+        const recentDiv = document.getElementById('recent-detections');
+        
+        if (totalDetections) totalDetections.innerText = detectionHistory.length;
+        if (diseasesDetected) diseasesDetected.innerText = [...new Set(detectionHistory.map(d => d.disease))].length;
+        
+        if (recentDiv) {
+            if (detectionHistory.length === 0) {
+                recentDiv.innerHTML = '<p style="text-align: center; color: #94a3b8; padding: 1.5rem;">No detections yet. Scan a plant to see history.</p>';
+            } else {
+                recentDiv.innerHTML = detectionHistory.slice(0, 5).map(d => `
+                    <div class="result-item" style="margin-bottom: 0.6rem;">
+                        <div class="plant-badge">🌱 ${d.plant}</div>
+                        <div style="font-size: 0.85rem;"><strong>${d.disease}</strong> - ${d.confidence}%</div>
+                        <div style="font-size: 0.7rem; color: #64748b;">${d.date}</div>
+                    </div>
+                `).join('');
+            }
+        }
+    }
+
+    let currentStream = null;
+    let currentImageData = null;
+    let isUsingCamera = false;
+
+    setTimeout(() => {
+        const mainApp = document.querySelector('.main-app');
+        if (mainApp) {
+            mainApp.style.opacity = '1';
+            mainApp.style.transition = 'opacity 0.6s ease-in-out';
+        }
+        loadUserInfo();
+        loadUserHistory();
+    }, 7000);
+
+    async function loadUserInfo() {
+        try {
+            const response = await fetch('/user-info');
+            const data = await response.json();
+            document.getElementById('username-display').innerHTML = '<i class="fas fa-user"></i> ' + data.username;
+        } catch (error) {
+            document.getElementById('username-display').innerHTML = 'User';
+        }
+    }
+
+    async function loadUserHistory() {
+        try {
+            const response = await fetch('/user-history');
+            const data = await response.json();
+            if (data.detections && data.detections.length > 0) {
+                window.userDetectionHistory = data.detections.map(d => ({
+                    plant: d.plant,
+                    disease: d.disease,
+                    confidence: d.confidence,
+                    date: d.date
+                }));
+                updateDashboard();
+            }
+        } catch (error) {
+            console.error('Error loading history:', error);
+        }
+    }
+
+    // ============================================
+    // FIXED CAMERA FUNCTIONS
+    // ============================================
+    function startCamera() {
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('placeholder').style.display = 'none';
+        
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+        }
+        
+            navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: { ideal: 'environment' } } 
+            })
+            .then(stream => {
+                currentStream = stream;
+                const video = document.getElementById('videoFeed');
+                video.srcObject = stream;
+                video.style.display = 'block';
+                video.onloadedmetadata = () => {
+                    video.play().catch(e => console.error('Play failed:', e));
+                };
+                isUsingCamera = true;
+                currentImageData = null;
+            })
+            .catch(err => {
+                console.error('Camera error:', err);
+                let errorMsg = 'Camera access denied. ';
+                if (err.name === 'NotAllowedError') {
+                    errorMsg += 'Please allow camera access in your browser settings.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMsg += 'No camera found on this device.';
+                } else {
+                    errorMsg += 'Please check your camera permissions.';
+                }
+                alert(errorMsg);
+                document.getElementById('placeholder').style.display = 'block';
+            });
+    }
+
+    function captureImage() {
+        let imageData = null;
+        
+        if (isUsingCamera && document.getElementById('videoFeed').srcObject) {
+            const video = document.getElementById('videoFeed');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            if (canvas.width === 0 || canvas.height === 0) {
+                alert('Camera not ready yet. Please wait a moment and try again.');
+                return;
+            }
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            imageData = canvas.toDataURL('image/jpeg');
+        } else if (currentImageData) {
+            imageData = currentImageData;
+        } else {
+            alert('Please start camera or upload an image first!');
+            return;
+        }
+        
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        
+        fetch('/detect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: imageData })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            if (data.success) {
+                displayResults(data);
+                addToHistory({
+                    plant: data.plant,
+                    disease: data.disease,
+                    confidence: data.confidence,
+                    date: new Date().toLocaleString()
+                });
+                loadUserHistory(); // Refresh dashboard history
+            } else {
+                document.getElementById('results').innerHTML = `<div class="result-item"><p style="color:#ef4444;">❌ ${data.error}</p></div>`;
+            }
+        })
+        .catch(err => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            alert('Error: ' + err.message);
+        });
+    }
+
+    function handleUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+            document.getElementById('videoFeed').style.display = 'none';
+            isUsingCamera = false;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            currentImageData = e.target.result;
+            const preview = document.getElementById('imagePreview');
+            preview.src = currentImageData;
+            preview.style.display = 'block';
+            document.getElementById('placeholder').style.display = 'none';
+            isUsingCamera = false;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function resetApp() {
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('videoFeed').style.display = 'none';
+        document.getElementById('placeholder').style.display = 'block';
+        currentImageData = null;
+        isUsingCamera = false;
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+        }
+        document.getElementById('results').innerHTML = `<div class="result-item" style="text-align: center; color: #94a3b8;"><i class="fas fa-chart-simple" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><p>Results will appear here after analysis</p></div>`;
+    }
+
+    function displayResults(data) {
+        const html = `
+            <div class="result-item">
+                <div class="plant-badge"><i class="fas fa-leaf"></i> ${data.plant}</div>
+                <h3 style="margin: 0.3rem 0; font-size: 1rem;">🦠 ${data.disease}</h3>
+                <p style="font-size: 0.85rem;"><strong>📊 Confidence:</strong> ${data.confidence}%</p>
+                <p style="font-size: 0.85rem;"><strong>📋 Symptoms:</strong> ${data.symptoms || 'Visible disease symptoms on leaves.'}</p>
+                <div class="treatment-grid">
+                    <div class="treatment-card chemical-card">
+                        <i class="fas fa-flask" style="color: #ef4444;"></i>
+                        <h4>💊 Chemical</h4>
+                        <p>${data.chemical_treatment}</p>
+                    </div>
+                    <div class="treatment-card organic-card">
+                        <i class="fas fa-leaf" style="color: #10b981;"></i>
+                        <h4>🌱 Organic</h4>
+                        <p>${data.organic_treatment}</p>
+                    </div>
+                </div>
+                <div style="margin-top: 0.8rem; padding: 0.8rem; background: #fef3c7; border-radius: 0.6rem; font-size: 0.8rem;">
+                    <strong>🛡️ Prevention:</strong> ${data.prevention}
+                </div>
+                <div style="margin-top: 0.8rem; padding: 0.8rem; background: #fee2e2; border-radius: 0.6rem; font-size: 0.8rem;">
+                    <strong>📌 Urgent Action:</strong> ${data.action}
+                </div>
+            </div>
+        `;
+        document.getElementById('results').innerHTML = html;
+    }
+
+    function sendMessage() {
+        const name = document.getElementById('contact-name').value;
+        const email = document.getElementById('contact-email').value;
+        const message = document.getElementById('contact-message').value;
+        
+        if (!name || !email || !message) {
+            document.getElementById('contact-message-status').innerHTML = '<span style="color: #ef4444;">❌ Please fill all fields</span>';
+            return;
+        }
+        
+        document.getElementById('contact-message-status').innerHTML = '<span style="color: #ff9800;">📧 Sending...</span>';
+        
+        fetch('/send-message', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, email: email, message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('contact-message-status').innerHTML = '<span style="color: #10b981;">✅ ' + data.message + '</span>';
+                document.getElementById('contact-name').value = '';
+                document.getElementById('contact-email').value = '';
+                document.getElementById('contact-message').value = '';
+            } else {
+                document.getElementById('contact-message-status').innerHTML = '<span style="color: #ef4444;">❌ ' + data.error + '</span>';
+            }
+            setTimeout(() => {
+                document.getElementById('contact-message-status').innerHTML = '';
+            }, 5000);
+        })
+        .catch(err => {
+            document.getElementById('contact-message-status').innerHTML = '<span style="color: #ef4444;">❌ Error: ' + err.message + '</span>';
+        });
+    }
+</script>
+</body>
+</html>

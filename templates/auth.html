@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri Scan Pro - Sign In / Sign Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 450px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e6b2f 0%, #2e7d32 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 1.8rem; margin-bottom: 10px; }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: #f8fafc;
+            color: #64748b;
+        }
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+        .form-container {
+            padding: 30px;
+        }
+        .form {
+            display: none;
+        }
+        .form.active-form {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .forgot-link {
+            text-align: right;
+            margin-top: 10px;
+        }
+        .forgot-link a {
+            color: #667eea;
+            font-size: 12px;
+            text-decoration: none;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+        .message.success { background: #d1fae5; color: #059669; display: block; }
+        .message.error { background: #fee2e2; color: #dc2626; display: block; }
+        .message.info { background: #e0f2fe; color: #0284c7; display: block; }
+        .forgot-panel {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: none;
+        }
+        .forgot-panel.show { display: block; }
+        @media (max-width: 768px) {
+            .container { margin: 0 10px; }
+            .header h1 { font-size: 1.5rem; }
+            .form-container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-leaf" style="font-size: 40px; margin-bottom: 10px;"></i>
+            <h1>🌾 Agri Scan Pro</h1>
+            <p>AI-Powered Plant Disease Detection</p>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('login')">Sign In</div>
+            <div class="tab" onclick="switchTab('signup')">Sign Up</div>
+        </div>
+        
+        <div class="form-container">
+            <!-- Login Form -->
+            <div id="login-form" class="form active-form">
+                <div class="form-group">
+                    <input type="text" id="login-username" placeholder="Username">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="login-password" placeholder="Password">
+                </div>
+                <div class="forgot-link">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+                <button class="btn" onclick="login()">Sign In</button>
+                <div id="login-message" class="message"></div>
+            </div>
+            
+            <!-- Sign Up Form -->
+            <div id="signup-form" class="form">
+                <div class="form-group">
+                    <input type="text" id="signup-username" placeholder="Username">
+                </div>
+                <div class="form-group">
+                    <input type="email" id="signup-email" placeholder="Email Address">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="signup-password" placeholder="Password">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="signup-confirm" placeholder="Confirm Password">
+                </div>
+                <button class="btn" onclick="signup()">Create Account</button>
+                <div id="signup-message" class="message"></div>
+            </div>
+            
+            <!-- Forgot Password Panel -->
+            <div id="forgot-panel" class="forgot-panel">
+                <div class="form-group">
+                    <input type="email" id="forgot-email" placeholder="Enter your email address">
+                </div>
+                <button class="btn" onclick="forgotPassword()" style="background: #ff9800;">Send Reset Link</button>
+                <button class="btn" onclick="hideForgotPassword()" style="background: #64748b; margin-top: 10px;">Cancel</button>
+                <div id="forgot-message" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('login-form').classList.add('active-form');
+                document.getElementById('signup-form').classList.remove('active-form');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('signup-form').classList.add('active-form');
+                document.getElementById('login-form').classList.remove('active-form');
+            }
+            hideForgotPassword();
+        }
+        
+        function showForgotPassword() {
+            document.getElementById('forgot-panel').classList.add('show');
+        }
+        
+        function hideForgotPassword() {
+            document.getElementById('forgot-panel').classList.remove('show');
+            document.getElementById('forgot-message').className = 'message';
+            document.getElementById('forgot-message').innerHTML = '';
+        }
+        
+        async function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const messageDiv = document.getElementById('login-message');
+            
+            if (!username || !password) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Please fill all fields';
+                return;
+            }
+            
+            messageDiv.className = 'message info';
+            messageDiv.innerHTML = 'Logging in...';
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.innerHTML = 'Login successful! Redirecting...';
+                    setTimeout(() => { window.location.href = data.redirect; }, 1000);
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.innerHTML = data.error;
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        async function signup() {
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            const messageDiv = document.getElementById('signup-message');
+            
+            if (!username || !email || !password || !confirm) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Please fill all fields';
+                return;
+            }
+            
+            if (password !== confirm) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Passwords do not match';
+                return;
+            }
+            
+            if (password.length < 6) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Password must be at least 6 characters';
+                return;
+            }
+            
+            messageDiv.className = 'message info';
+            messageDiv.innerHTML = 'Creating account...';
+            
+            try {
+                const response = await fetch('/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.innerHTML = data.message + ' Please login.';
+                    setTimeout(() => switchTab('login'), 2000);
+                    document.getElementById('signup-username').value = '';
+                    document.getElementById('signup-email').value = '';
+                    document.getElementById('signup-password').value = '';
+                    document.getElementById('signup-confirm').value = '';
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.innerHTML = data.error;
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        async function forgotPassword() {
+            const email = document.getElementById('forgot-email').value;
+            const messageDiv = document.getElementById('forgot-message');
+            
+            if (!email) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Please enter your email';
+                return;
+            }
+            
+            messageDiv.className = 'message info';
+            messageDiv.innerHTML = 'Sending reset link...';
+            
+            try {
+                const response = await fetch('/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.innerHTML = data.message;
+                    setTimeout(() => hideForgotPassword(), 3000);
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.innerHTML = data.error;
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

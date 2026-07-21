@@ -1,0 +1,1 @@
+Run convert_to_tflite.py - it will place model.tflite, labels.txt and preprocess.txt in this folder. Then delete this placeholder.
