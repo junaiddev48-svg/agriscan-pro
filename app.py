@@ -199,14 +199,17 @@ def is_human_face(image):
 def is_plant_image(image):
     """Check if image looks like a plant leaf (green foliage OR yellow/brown/tan
     diseased & senescent foliage - many blights, rusts and scabs leave little
-    green behind, so a green-only check rejects genuinely diseased leaf photos)."""
+    green behind, so a green-only check rejects genuinely diseased leaf photos).
+    The brownish band tolerates low saturation and bright (washed-out) orange
+    rust spots, and the 6% threshold still lets the haarcascade/dirt checks do
+    their job while accepting heavily diseased leaves."""
     try:
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         green_mask = cv2.inRange(hsv, np.array([30, 30, 30]), np.array([90, 255, 255]))
-        brownish_mask = cv2.inRange(hsv, np.array([5, 30, 20]), np.array([30, 255, 220]))
+        brownish_mask = cv2.inRange(hsv, np.array([5, 15, 20]), np.array([45, 255, 255]))
         leaf_mask = cv2.bitwise_or(green_mask, brownish_mask)
         leaf_percentage = np.sum(leaf_mask > 0) / (image.shape[0] * image.shape[1])
-        return leaf_percentage > 0.08  # At least 8% leaf-colored (green or diseased tones)
+        return leaf_percentage > 0.06  # At least 6% leaf-colored (green or diseased tones)
     except Exception:
         return True  # If can't analyze, assume it's a plant
 
@@ -925,7 +928,7 @@ def send_message():
         <html>
         <body>
             <h2>Thank you for contacting Agri Scan Pro!</h2>
-            <p>Dear {name},</p>
+            <p>Dear {safe_name},</p>
             <p>We have received your message and will get back to you within 24-48 hours.</p>
             <p>Best regards,<br>Agri Scan Pro Team</p>
         </body>
